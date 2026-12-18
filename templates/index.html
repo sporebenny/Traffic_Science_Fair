@@ -1,83 +1,151 @@
+
 <!DOCTYPE html>
 <html lang="zh-Hant">
 
 <head>
-
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>
-        Traffic Science Fair
-    </title>
+    <title>Traffic Science Fair System</title>
 
     <!-- Leaflet CSS -->
     <link
         rel="stylesheet"
         href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-    />
+    >
 
-    <style>
-
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-        }
-
-        h1 {
-            text-align: center;
-        }
-
-        #map {
-            width: 100%;
-            height: 80vh;
-        }
-
-    </style>
-
+    <!-- Our CSS -->
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
 </head>
-
 
 <body>
 
-<h1>
-    Traffic Science Fair System
-</h1>
+    <h1>Traffic Science Fair System</h1>
 
-<p style="text-align:center;">
-    自駕模式：多案例路線分析
-</p>
+    <p class="subtitle">
+        基於交通壅塞模型之多運具最佳化選擇系統
+    </p>
 
+    <!-- Navigation Tabs -->
+    <div class="tabs">
 
-<!-- ========================== -->
-<!-- Case Selector -->
-<!-- ========================== -->
+        <button
+            class="tab-button active"
+            data-tab="driving">
+            自駕模式
+        </button>
 
-    <div style="text-align:center; margin: 15px;">
+        <button
+            class="tab-button"
+            data-tab="transit">
+            大眾運輸模式
+        </button>
 
-        <label for="caseSelector">
-            <b>選擇研究案例：</b>
-        </label>
-
-        <select id="caseSelector">
-
-            <option value="1">
-                桃園車站 → 台北車站
-            </option>
-
-            <option value="2">
-                桃園車站 → 西門町
-            </option>
-
-            <option value="3">
-                桃園車站 → 信義計畫區
-            </option>
-
-        </select>
+        <button
+            class="tab-button"
+            data-tab="comparison">
+            運具比較模式
+        </button>
 
     </div>
 
 
-    <!-- Leaflet 地圖 -->
-    <div id="map"></div>
+    <!-- ========================== -->
+    <!-- Tab 1: Driving -->
+    <!-- ========================== -->
+
+    <section id="driving" class="tab-content active">
+
+        <h2>自駕模式：多案例路線分析</h2>
+
+        <div class="selector-container">
+
+            <label for="caseSelector">
+                <b>選擇研究案例：</b>
+            </label>
+
+            <select id="caseSelector">
+
+                <option value="1">
+                    桃園車站 → 台北車站
+                </option>
+
+                <option value="2">
+                    桃園車站 → 西門町
+                </option>
+
+                <option value="3">
+                    桃園車站 → 信義計畫區
+                </option>
+
+            </select>
+
+        </div>
+
+        <div id="map"></div>
+
+    </section>
+
+
+    <!-- ========================== -->
+    <!-- Tab 2: Public Transport -->
+    <!-- ========================== -->
+
+    <section id="transit" class="tab-content">
+
+        <h2>大眾運輸模式</h2>
+
+        <p class="status-message">
+            臺鐵與捷運旅行時間分析
+        </p>
+
+        <div class="transit-controls">
+
+            <label for="arrivalTime">
+                使用者預計抵達起點時間：
+            </label>
+
+            <input
+                type="time"
+                id="arrivalTime"
+                value="08:30"
+            >
+
+            <button id="transitSearchButton">
+                查詢大眾運輸方案
+            </button>
+
+        </div>
+
+        <div id="transitStatus" class="status-message">
+            請選擇時間並查詢。
+        </div>
+
+        <div
+            id="transitResults"
+            class="transit-results">
+        </div>
+
+    </section>
+
+
+    <!-- ========================== -->
+    <!-- Tab 3: Comparison -->
+    <!-- ========================== -->
+
+    <section id="comparison" class="tab-content">
+
+        <h2>運具比較模式</h2>
+
+        <p class="status-message">
+            未來將整合自駕、大眾運輸與混和模式，
+            比較不同運具的總旅行時間。
+        </p>
+
+    </section>
 
 
     <!-- Leaflet JS -->
@@ -85,12 +153,49 @@
         src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
     </script>
 
+    <!-- Driving JS -->
+    <script src="{{ url_for('static', filename='map.js') }}"></script>
 
-    <!-- 我們自己的地圖程式 -->
-    <script src="{{ url_for('static', filename='map.js') }}">
+    <!-- Tab Controller -->
+    <script>
+        const tabButtons = document.querySelectorAll(".tab-button");
+
+        const tabContents = document.querySelectorAll(".tab-content");
+
+        tabButtons.forEach(button => {
+
+            button.addEventListener("click", function () {
+
+                const target = this.dataset.tab;
+
+                tabButtons.forEach(item => {
+                    item.classList.remove("active");
+                });
+
+                tabContents.forEach(item => {
+                    item.classList.remove("active");
+                });
+
+                this.classList.add("active");
+
+                document
+                    .getElementById(target)
+                    .classList.add("active");
+
+                // Leaflet map needs resize after becoming visible
+                if (target === "driving" && window.map) {
+                    setTimeout(() => {
+                        window.map.invalidateSize();
+                    }, 100);
+                }
+
+            });
+
+        });
     </script>
 
+    <!-- Transit JS -->
+    <script src="{{ url_for('static', filename='transit.js') }}"></script>
+
 </body>
-
 </html>
-
