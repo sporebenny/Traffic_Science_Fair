@@ -56,6 +56,7 @@ async function loadTransitResults() {
         );
 
         transitStatus.textContent =
+            `使用者預計抵達起點時間：${arrivalTime}。` +
             `查詢完成：${data.origin} → ${data.destination}，` +
             `共取得 ${results.length} 組情境。`;
 
